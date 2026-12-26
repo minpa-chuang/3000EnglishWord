@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>測試版本</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-btn { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .test-btn:hover { background: #0056b3; }
+        .word-display { font-size: 2rem; margin: 20px 0; text-align: center; }
+        .info { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>牛津英語學習系統 - 測試版</h1>
+    
+    <div class="word-display" id="word-display">點擊開始學習</div>
+    
+    <div class="info">
+        <div>單字: <span id="current-word">-</span></div>
+        <div>音標: <span id="current-phonetic">-</span></div>
+        <div>中文: <span id="current-chinese">-</span></div>
+    </div>
+    
+    <div>
+        <button class="test-btn" onclick="testSystem.showWord()">顯示單字</button>
+        <button class="test-btn" onclick="testSystem.playAudio()">播放語音</button>
+        <button class="test-btn" onclick="testSystem.nextWord()">下一個</button>
+        <button class="test-btn" onclick="testSystem.markKnown()">認識</button>
+        <button class="test-btn" onclick="testSystem.markUnknown()">不認識</button>
+    </div>
+    
+    <div class="info">
+        <div>已學習: <span id="learned-count">0</span></div>
+        <div>不熟悉: <span id="unknown-count">0</span></div>
+        <div>當前索引: <span id="current-index">0</span></div>
+    </div>
+
+    <script src="vocabulary.js"></script>
+    <script>
+        class TestSystem {
+            constructor() {
+                this.currentIndex = 0;
+                this.learnedWords = new Set();
+                this.unknownWords = new Set();
+                console.log('測試系統初始化完成');
+                console.log('詞彙庫大小:', vocabulary.length);
+                this.showWord();
+            }
+            
+            showWord() {
+                if (vocabulary.length === 0) {
+                    console.error('詞彙庫為空！');
+                    return;
+                }
+                
+                const word = vocabulary[this.currentIndex];
+                console.log('顯示單字:', word);
+                
+                document.getElementById('word-display').textContent = word.word;
+                document.getElementById('current-word').textContent = word.word;
+                document.getElementById('current-phonetic').textContent = word.phonetic;
+                document.getElementById('current-chinese').textContent = word.chinese;
+                document.getElementById('current-index').textContent = this.currentIndex;
+                
+                this.updateStats();
+            }
+            
+            nextWord() {
+                this.currentIndex = (this.currentIndex + 1) % vocabulary.length;
+                this.showWord();
+            }
+            
+            markKnown() {
+                const word = vocabulary[this.currentIndex];
+                this.learnedWords.add(word.word);
+                this.unknownWords.delete(word.word);
+                console.log('標記為已知:', word.word);
+                this.nextWord();
+            }
+            
+            markUnknown() {
+                const word = vocabulary[this.currentIndex];
+                this.unknownWords.add(word.word);
+                this.learnedWords.delete(word.word);
+                console.log('標記為未知:', word.word);
+                this.nextWord();
+            }
+            
+            async playAudio() {
+                const word = vocabulary[this.currentIndex];
+                console.log('播放語音:', word.word);
+                
+                try {
+                    // 嘗試線上語音
+                    const audio = new Audio();
+                    const encodedText = encodeURIComponent(word.word);
+                    audio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodedText}`;
+                    
+                    audio.onloadeddata = () => {
+                        audio.play();
+                        console.log('線上語音播放成功');
+                    };
+                    
+                    audio.onerror = () => {
+                        console.log('線上語音失敗，使用本地語音');
+                        this.playLocalAudio(word.word);
+                    };
+                } catch (error) {
+                    console.log('使用本地語音');
+                    this.playLocalAudio(word.word);
+                }
+            }
+            
+            playLocalAudio(text) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.8;
+                    speechSynthesis.speak(utterance);
+                    console.log('本地語音播放:', text);
+                } else {
+                    console.log('瀏覽器不支援語音合成');
+                }
+            }
+            
+            updateStats() {
+                document.getElementById('learned-count').textContent = this.learnedWords.size;
+                document.getElementById('unknown-count').textContent = this.unknownWords.size;
+            }
+        }
+        
+        // 初始化測試系統
+        let testSystem;
+        document.addEventListener('DOMContentLoaded', () => {
+            testSystem = new TestSystem();
+        });
+    </script>
+</body>
+</html>

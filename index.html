@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>牛津英語3000單字學習系統</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>牛津英語3000單字學習系統</h1>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="stats">
+                <span>已學習: <span id="learned">0</span>/3000</span>
+                <span>正確率: <span id="accuracy">0%</span></span>
+                <span class="audio-status" id="audio-status">
+                    <span class="status-icon">🌐</span>
+                    <span class="status-text">語音就緒</span>
+                </span>
+            </div>
+        </header>
+
+        <main>
+            <div class="study-modes">
+                <button class="mode-btn active" data-mode="flashcard">單字卡</button>
+                <button class="mode-btn" data-mode="quiz">測驗</button>
+                <button class="mode-btn" data-mode="review">複習</button>
+                <button class="mode-btn" data-mode="search">查詢</button>
+            </div>
+
+            <div class="study-area">
+                <!-- 單字卡模式 -->
+                <div id="flashcard-mode" class="mode-content active">
+                    <div class="flashcard" id="flashcard">
+                        <div class="card-front">
+                            <div class="word-header">
+                                <div class="difficulty-indicator" id="difficulty-indicator">
+                                    <span class="difficulty-text" id="difficulty-text">基礎</span>
+                                    <div class="difficulty-stars" id="difficulty-stars">
+                                        <span class="star">⭐</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h2 id="word">點擊開始學習</h2>
+                            <p class="phonetic" id="phonetic"></p>
+                            <div class="audio-container">
+                                <button class="audio-btn" id="audio-btn">
+                                    <span class="audio-icon">🔊</span>
+                                    <span class="audio-text">播放發音</span>
+                                </button>
+                                <div class="audio-visualizer" id="audio-visualizer">
+                                    <div class="bar"></div>
+                                    <div class="bar"></div>
+                                    <div class="bar"></div>
+                                    <div class="bar"></div>
+                                    <div class="bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-back hidden">
+                            <p class="definition" id="definition"></p>
+                            <p class="example" id="example"></p>
+                            <p class="chinese" id="chinese"></p>
+                        </div>
+                    </div>
+                    <div class="controls">
+                        <button id="flip-btn">翻轉</button>
+                        <button id="know-btn" class="know">認識</button>
+                        <button id="unknown-btn" class="unknown">不認識</button>
+                        <button id="next-btn">下一個</button>
+                    </div>
+                </div>
+
+                <!-- 測驗模式 -->
+                <div id="quiz-mode" class="mode-content">
+                    <div class="quiz-container">
+                        <h3 id="quiz-question">選擇正確的中文意思</h3>
+                        <div class="quiz-options" id="quiz-options">
+                            <!-- 選項會動態生成 -->
+                        </div>
+                        <div class="quiz-result" id="quiz-result"></div>
+                        <button id="quiz-next" class="hidden">下一題</button>
+                    </div>
+                </div>
+
+                <!-- 複習模式 -->
+                <div id="review-mode" class="mode-content">
+                    <div class="review-container">
+                        <h3>複習不熟悉的單字</h3>
+                        <div id="review-list">
+                            <!-- 複習列表會動態生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 查詢模式 -->
+                <div id="search-mode" class="mode-content">
+                    <div class="search-container">
+                        <input type="text" id="search-input" placeholder="輸入要查詢的單字...">
+                        <div id="search-results"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="vocabulary.js"></script>
+    <script src="simple-app.js"></script>
+</body>
+
+</html>
